@@ -389,7 +389,8 @@ function fmtT(t){const[h,m]=t.split(':');const d=new Date();d.setHours(+h,+m,0,0
 const plateIco='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>';
 
 function renderComidas(){
- $('dayChips').innerHTML=DN.map((n,i)=>({n,i})).slice(1).concat({n:DN[0],i:0}).map(({n,i})=>`<button class="chip" data-d="${i}" aria-pressed="${selDay===i}">${esc(n)}${i===new Date().getDay()?' · hoy':''}</button>`).join('');
+ const t0=sod(Date.now());
+ $('dayChips').innerHTML=Array.from({length:7},(_,k)=>{const t=addDay(t0,k),i=new Date(t).getDay(),lab=k===0?'Hoy':k===1?'Mañana':DN[i]+' '+new Date(t).getDate();return `<button class="chip" data-d="${i}" aria-pressed="${selDay===i}">${esc(lab)}</button>`}).join('');
  const ms=(S.plan[selDay]||[]).slice().sort((a,b)=>a.time.localeCompare(b.time));
  $('dayMeals').innerHTML=ms.length?ms.map(m=>`<div class="row"><div class="ico">${plateIco}</div><div class="tx"><b>${esc(m.name)}</b><span>${esc(m.time?fmtT(m.time)+' · ':'')}${esc(m.detail)}</span></div><button class="chip" data-e="${m.id}">Editar</button></div>`).join('')
   :`<div class="card empty">No hay comidas para el ${esc(DN[selDay].toLowerCase())}.</div>`}
@@ -480,7 +481,7 @@ function bind(){
 
 function boot(d){S=fix(load()||d?.S||null);bind();show('hoy');renderAll();save();
  setInterval(()=>{if(view==='hoy')renderTimer()},1000);
- let lastDay=key(Date.now());setInterval(()=>{const k=key(Date.now());if(k!==lastDay){lastDay=k;renderAll()}},30000);
+ let lastDay=key(Date.now());setInterval(()=>{const k=key(Date.now());if(k!==lastDay){lastDay=k;selDay=new Date().getDay();renderAll()}},30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()})}
 boot({});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
